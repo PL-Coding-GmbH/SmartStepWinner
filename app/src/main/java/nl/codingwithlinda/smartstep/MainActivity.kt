@@ -4,26 +4,56 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.ui.Modifier
-import nl.codingwithlinda.smartstep.design.ui.theme.SmartStepTheme
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import nl.codingwithlinda.smartstep.application.SmartStepApplication
+import nl.codingwithlinda.smartstep.application.di.AppContainerImpl
+import nl.codingwithlinda.smartstep.core.domain.step_tracker_finite_state.SmartStepStateControllerImpl
+import nl.codingwithlinda.smartstep.core.domain.step_tracker_finite_state.StepTrackerFiniteState
+import nl.codingwithlinda.smartstep.core.domain.util.ObserveAsEvents
+import nl.codingwithlinda.smartstep.design_system.ui.theme.SmartStepTheme
 import nl.codingwithlinda.smartstep.navigation.MainNavGraph
 
-class MainActivity : ComponentActivity() {
+
+class MainActivity : ComponentActivity(), StepTrackerFiniteState {
+
+    lateinit var smartStepStateController: SmartStepStateControllerImpl
+
+    var isChecking = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            SmartStepTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Box(modifier = Modifier.padding(innerPadding)) {
-                        MainNavGraph()
-                    }
+
+        installSplashScreen()
+            .apply {
+                setKeepOnScreenCondition {
+                    isChecking
                 }
+            }
+
+        enableEdgeToEdge()
+
+        val appContainer = AppContainerImpl(this.application)
+        smartStepStateController = SmartStepStateControllerImpl(
+            this, appContainer
+        )
+
+        setContent {
+            val viewModel = SmartStepApplication.viewModelServiceLocator.createShouldShowSettingsViewModel(this)
+            ObserveAsEvents(viewModel.isChecking) {
+                isChecking = it
+            }
+
+            SmartStepTheme {
+                MainNavGraph(
+                    appContainer = appContainer,
+                    smartStepStateController = smartStepStateController
+                )
             }
         }
     }
+
+    override fun setState() {
+        smartStepStateController.onResult()
+    }
+
 }
