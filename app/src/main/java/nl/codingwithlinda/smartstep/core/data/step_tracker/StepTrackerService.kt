@@ -30,6 +30,16 @@ class StepTrackerService: Service() {
 
     private lateinit var notificationManager: NotificationManager
 
+    /* FEEDBACK: Minor - The service reaches directly into SmartStepApplication.statisticsManager
+     * through a static companion property. Since you already have AppContainer doing dependency
+     * wiring, recommend accessing the dependency through the Application instance instead:
+     *
+     *   private val statisticsManager: StatisticsManager by lazy {
+     *       (application as SmartStepApplication).appContainer.statisticsManager
+     *   }
+     *
+     * This way the dependency flows through the normal Android component lifecycle instead of a
+     * global static. */
     private val statisticsManager: StatisticsManager = SmartStepApplication.statisticsManager
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 

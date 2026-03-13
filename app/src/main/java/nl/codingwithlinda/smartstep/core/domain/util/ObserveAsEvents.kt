@@ -1,3 +1,13 @@
+/* FEEDBACK: This file lives in core.domain.util but imports androidx.compose.runtime and
+ * androidx.lifecycle. The domain layer should have zero Android framework dependencies.
+ * ObserveAsEvents is a Compose UI helper and belongs in core.presentation.util.
+ *
+ * Same applies to UiText.kt in core.domain.util. Its StringResourceText variant wraps an Android
+ * resource ID, tying it to the framework.
+ *
+ * Suggested moves:
+ *   core/domain/util/ObserveAsEvents.kt  -> core/presentation/util/ObserveAsEvents.kt
+ *   core/domain/util/UiText.kt           -> core/presentation/util/UiText.kt */
 package nl.codingwithlinda.smartstep.core.domain.util
 
 import androidx.compose.runtime.Composable

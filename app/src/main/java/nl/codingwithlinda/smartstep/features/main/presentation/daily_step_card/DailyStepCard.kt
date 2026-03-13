@@ -84,7 +84,19 @@ fun DailyStepCard(
                 Icon(painter = painterResource(R.drawable.pen_edit_2),
                     contentDescription = "edit steps",
                     modifier = iconModifier.then(
-                        Modifier.clickable(){
+                        /* FEEDBACK: Minor - Using Modifier.clickable() directly on an Icon skips the
+                     * minimum 48dp touch target (required by accessibility guidelines) and the
+                     * ripple feedback that IconButton gives you for free. Same pattern in
+                     * PausePlayButton. Recommend wrapping in IconButton instead:
+                     *
+                     *   IconButton(onClick = { actionEdit() }) {
+                     *       Icon(
+                     *           painter = painterResource(R.drawable.pen_edit_2),
+                     *           contentDescription = "edit steps",
+                     *           modifier = iconModifier
+                     *       )
+                     *   } */
+                    Modifier.clickable(){
                             actionEdit()
                         }
                     )

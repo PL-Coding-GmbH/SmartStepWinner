@@ -103,6 +103,22 @@ class StepTrackerCounterImpl private constructor(
 
             println("--- STEP TRACKER COUNTER IMPL --- stepsReceivedFromEvent: $stepsReceivedFromEvent")
 
+            /* FEEDBACK: Every time the sensor fires, CoroutineScope(Dispatchers.IO).launch creates
+             * a brand-new, unmanaged coroutine scope. These coroutines are fire-and-forget. If the
+             * sensor fires rapidly, you can end up with dozens of concurrent coroutines hitting the
+             * database at the same time, with no way to cancel them when the tracker stops.
+             *
+             * StepTrackerDetectorImpl already does this correctly by accepting a scope parameter.
+             * Recommend the same pattern here:
+             *
+             *   class StepTrackerCounterImpl private constructor(
+             *       context: Context,
+             *       private val scope: CoroutineScope,
+             *       private val repo: ActivityRecognitionRepo
+             *   ): StepTracker, SensorEventListener {
+             *       // In onSensorChanged:
+             *       scope.launch { ... }
+             *   } */
             CoroutineScope(Dispatchers.IO).launch {
                  //check if we have a baseline
                 val baseline = repo.getDailyStepCountBaselineForDate(eventDateYYYYMMDD)

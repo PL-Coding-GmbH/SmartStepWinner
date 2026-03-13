@@ -14,6 +14,17 @@ class WeeklyAverageViewModelTest : BaseJunitTest(){
 
     @Test
     fun `test past week - all seven days in range`()= runTest(testDispatcher) {
+        /* FEEDBACK: Minor - This test always passes, no matter what pastWeek returns. onEach is an
+         * intermediate Flow operator. Without a terminal operator like .collect() or Turbine's
+         * .test {}, the lambda never runs. So the println never executes and there is no assertion.
+         *
+         * Either remove it or turn it into a real test:
+         *
+         *   vm.pastWeek.test {
+         *       val days = awaitItem()
+         *       assertThat(days).hasSize(7)
+         *       cancelAndIgnoreRemainingEvents()
+         *   } */
         vm.pastWeek.onEach {
             println("past day: $it")
         }

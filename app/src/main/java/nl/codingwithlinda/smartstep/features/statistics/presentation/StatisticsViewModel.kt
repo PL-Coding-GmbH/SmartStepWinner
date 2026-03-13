@@ -10,6 +10,18 @@ import nl.codingwithlinda.smartstep.core.domain.util.UiText
 import nl.codingwithlinda.smartstep.features.statistics.domain.StatisticsManager
 import nl.codingwithlinda.smartstep.features.statistics.presentation.model.StatisticsUi
 import nl.codingwithlinda.smartstep.features.statistics.presentation.util.toUi
+/* FEEDBACK: The production ViewModel imports fakeStatistics from the test utilities package and
+ * uses it as the initial state. This means production code depends on test data.
+ *
+ * Replace with a proper empty/default state:
+ *
+ *   private val _statistics = MutableStateFlow(
+ *       StatisticsUi(
+ *           distance = UiText.DynamicText("--"),
+ *           energy = UiText.DynamicText("--"),
+ *           time = UiText.DynamicText("--")
+ *       )
+ *   ) */
 import nl.codingwithlinda.smartstep.tests.util.fakeStatistics
 
 class StatisticsViewModel(
@@ -63,6 +75,22 @@ class StatisticsViewModel(
             }
         }
 
+        /* FEEDBACK: startMinuteCounter() is called in init, but stopMinuteCounter() is never
+         * called. When the ViewModel is cleared, the minute counter keeps running.
+         *
+         * Add cleanup:
+         *
+         *   override fun onCleared() {
+         *       super.onCleared()
+         *       statisticsManager.stopMinuteCounter()
+         *   }
+         *
+         * You will also need to store statisticsManager in a property so you can reference it
+         * in onCleared():
+         *
+         *   class StatisticsViewModel(
+         *       private val statisticsManager: StatisticsManager,
+         *   ): ViewModel() { */
         statisticsManager.startMinuteCounter()
 
     }

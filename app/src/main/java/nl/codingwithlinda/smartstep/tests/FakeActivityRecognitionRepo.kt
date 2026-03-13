@@ -1,3 +1,10 @@
+/* FEEDBACK: All the fakes, test helpers, and the TestViewModel in this tests/ package live under
+ * src/main/. That means they get compiled into your release APK and shipped to users. They add
+ * dead code, inflate APK size, and expose internal test surfaces in production.
+ *
+ * Move the entire nl.codingwithlinda.smartstep.tests package to src/test/ (for unit test fakes)
+ * or src/androidTest/ (for instrumented test fakes). If both test source sets need the same fakes,
+ * Gradle's testFixtures plugin lets you share them without putting them in main/. */
 package nl.codingwithlinda.smartstep.tests
 
 import kotlinx.coroutines.flow.MutableStateFlow
